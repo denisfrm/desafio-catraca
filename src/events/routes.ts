@@ -1,4 +1,5 @@
 import type { FastifyRequest } from 'fastify';
+import type { User } from '../accounts/users.ts';
 import type { FeatureRoutes } from '../app.ts';
 import { fieldError } from '../web/form.ts';
 import { formatBRL, formatDateTime } from '../web/format.ts';
@@ -24,11 +25,13 @@ export function eventPage(request: FastifyRequest, event: EventWithSeats, error?
     user,
     body: html`${details(event)}
 ${fieldError(error)}
-${user?.role === 'participant' && purchaseForm(event.id)}`,
+${event.available > 0 && purchaseSection(event.id, user)}`,
   });
 }
 
-function purchaseForm(eventId: string): Html {
+function purchaseSection(eventId: string, user: User | null): Html | false {
+  if (!user) return html`<p><a href="/entrar">Entre para comprar</a></p>`;
+  if (user.role !== 'participant') return false;
   return html`<form method="post" action="/eventos/${eventId}/compras">
 <label>Número do cartão, com 16 dígitos <input name="cardNumber" inputmode="numeric" pattern="[0-9]{16}" required></label>
 <button>Comprar</button>

@@ -32,8 +32,11 @@ export const ticketRoutes: FeatureRoutes = (scope, { pool, gateway }) => {
         { eventId, channel: 'web', buyerId: buyer.id, buyerEmail: buyer.email, cardNumber },
         gateway,
       );
-      if (!result.ok) return sendNotFound(request, reply);
-      return reply.redirect('/meus-ingressos', 303);
+      if (result.ok) return reply.redirect('/meus-ingressos', 303);
+      const event = result.error === 'sold_out' && (await findOnSale(pool, eventId));
+      if (!event) return sendNotFound(request, reply);
+      // Zero é o que a compra encontrou; uma recusa pode ter liberado vaga desde então.
+      return sendHtml(reply, eventPage(request, { ...event, available: 0 }), 409);
     },
   );
 
