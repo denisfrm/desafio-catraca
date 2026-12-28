@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { Deps, FeatureRoutes } from '../app.ts';
 import { manageRoutes } from '../events/manage/routes.ts';
-import { html, layout, sendHtml, sendNotFound } from '../web/html.ts';
+import { sendForbidden, sendNotFound } from '../web/html.ts';
 
 /** Os caminhos são relativos a `/organizador`, e `request.user` é sempre organizador. */
 export const organizerRoutes: FeatureRoutes[] = [manageRoutes];
@@ -12,9 +12,7 @@ export async function registerOrganizerScope(app: FastifyInstance, deps: Deps): 
       scope.addHook('onRequest', async (request, reply) => {
         if (!request.user) return reply.redirect('/entrar', 303);
         if (request.user.role !== 'organizer') {
-          const body = html`<p>Esta área é só para organizadores.</p>`;
-          const page = layout({ title: 'Acesso negado', user: request.user, body });
-          return sendHtml(reply, page, 403);
+          return sendForbidden(request, reply, 'Esta área é só para organizadores.');
         }
       });
 

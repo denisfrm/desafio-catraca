@@ -76,7 +76,11 @@ function navigation(user: User | null): Html {
 <a href="/">Catraca</a>
 ${
   user
-    ? html`${user.role === 'organizer' && raw('<a href="/organizador">Área do organizador</a>')}
+    ? html`${
+        user.role === 'organizer'
+          ? raw('<a href="/organizador">Área do organizador</a>')
+          : raw('<a href="/meus-ingressos">Meus ingressos</a>')
+      }
 <span>${user.name}</span>
 <form method="post" action="/sair"><button>Sair</button></form>`
     : html`<a href="/entrar">Entrar</a>
@@ -87,6 +91,15 @@ ${
 
 export function sendHtml(reply: FastifyReply, page: string, status = 200): FastifyReply {
   return reply.code(status).type('text/html; charset=utf-8').send(page);
+}
+
+export function sendForbidden(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  message: string,
+): FastifyReply {
+  const body = html`<p>${message}</p>`;
+  return sendHtml(reply, layout({ title: 'Acesso negado', user: request.user, body }), 403);
 }
 
 export function sendNotFound(request: FastifyRequest, reply: FastifyReply): FastifyReply {

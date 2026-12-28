@@ -4,6 +4,7 @@ import pg from 'pg';
 import { buildApp, type Deps } from '../../src/app.ts';
 import { type Config, loadConfig } from '../../src/config.ts';
 import { createPool, migrate } from '../../src/db.ts';
+import { createSimulatedGateway } from '../../src/gateway/simulated.ts';
 import { seed } from '../../src/seed.ts';
 
 export type TestApp = {
@@ -42,7 +43,7 @@ export async function testApp(overrides: Partial<Config> = {}): Promise<TestApp>
   const pool = createPool(config.databaseUrl);
   await migrate(pool);
   await seed(pool, config);
-  const deps: Deps = { pool, config };
+  const deps: Deps = { pool, config, gateway: createSimulatedGateway(config) };
   const app = await buildApp(deps, { logger: false });
 
   return {
@@ -73,4 +74,14 @@ export function sessionCookie(response: {
   const cookie = response.cookies.find(({ name }) => name === 'sid');
   if (!cookie) throw new Error(`No session cookie in the ${response.statusCode} response`);
   return `sid=${cookie.value}`;
+}
+
+/** Cria uma conta de participante pelo cadastro e devolve o cookie dela. */
+export async function signUp(t: TestApp, email: string): Promise<string> {
+  const response = await t.app.inject({
+    method: 'POST',
+    url: '/cadastro',
+    payload: { name: email, email, password: 'senha-de-teste' },
+  });
+  return sessionCookie(response);
 }

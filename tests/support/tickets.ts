@@ -1,7 +1,17 @@
 import type { Db } from '../../src/db.ts';
 import { newId } from '../../src/ids.ts';
+import type { TicketStatus } from '../../src/tickets/tickets.ts';
+import type { TestApp } from './app.ts';
+import { postForm } from './events.ts';
 
-export type TicketStatus = 'pending' | 'confirmed' | 'declined' | 'cancelled' | 'refunded';
+export type { TicketStatus };
+
+export const CARDS = {
+  approved: '4000000000000001',
+  declined: '4000000000000002',
+  slowApproved: '4000000000000003',
+  slowDeclined: '4000000000000004',
+};
 
 /** Cria um ingresso direto no banco, sem passar pela compra. */
 export async function insertTicket(
@@ -30,4 +40,17 @@ export async function insertTicket(
     [id, eventId, id.slice(4).toUpperCase(), status, priceCents, channel, buyerId, buyerEmail],
   );
   return id;
+}
+
+/** Compra pela vitrine, como o navegador faz. */
+export function buyOnWeb(t: TestApp, cookie: string, eventId: string, card = CARDS.approved) {
+  return postForm(t, `/eventos/${eventId}/compras`, cookie, { cardNumber: card });
+}
+
+export async function ticketRows(t: TestApp, eventId: string) {
+  const { rows } = await t.pool.query(
+    'SELECT * FROM tickets WHERE event_id = $1 ORDER BY created_at, id',
+    [eventId],
+  );
+  return rows;
 }

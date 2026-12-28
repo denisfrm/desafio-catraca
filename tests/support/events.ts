@@ -35,6 +35,17 @@ export async function createEventAs(
   return id;
 }
 
+export async function createPublishedEvent(
+  t: TestApp,
+  cookie: string,
+  fields: Partial<typeof VALID_EVENT> = {},
+): Promise<string> {
+  const id = await createEventAs(t, cookie, fields);
+  const response = await postForm(t, `/organizador/eventos/${id}/publicar`, cookie);
+  if (response.statusCode !== 303) throw new Error(`Event not published: ${response.statusCode}`);
+  return id;
+}
+
 export async function eventRow(t: TestApp, id: string) {
   return (await t.pool.query('SELECT * FROM events WHERE id = $1', [id])).rows[0];
 }
