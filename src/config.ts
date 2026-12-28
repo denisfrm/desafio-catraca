@@ -7,6 +7,7 @@ export type Config = {
   partnerKey: string;
   gatewayFastMs: Range;
   gatewaySlowMs: Range;
+  runWorker: boolean;
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -18,6 +19,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     // Folga até os limites de 5 s e 40 s, para caber o intervalo do worker.
     gatewayFastMs: range(env.GATEWAY_FAST_MS, [2000, 4000]),
     gatewaySlowMs: range(env.GATEWAY_SLOW_MS, [31_000, 38_000]),
+    runWorker: true,
   };
 }
 

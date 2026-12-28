@@ -4,7 +4,7 @@ import pg from 'pg';
 import { buildApp, type Deps } from '../../src/app.ts';
 import { type Config, loadConfig } from '../../src/config.ts';
 import { createPool, migrate } from '../../src/db.ts';
-import { createSimulatedGateway } from '../../src/gateway/simulated.ts';
+import { createSimulatedGateway, startWorker } from '../../src/gateway/simulated.ts';
 import { seed } from '../../src/seed.ts';
 
 export type TestApp = {
@@ -37,14 +37,21 @@ async function runAsAdmin(url: string, sql: string): Promise<void> {
   }
 }
 
+/** Só inicia o worker do gateway com `runWorker: true`. */
 export async function testApp(overrides: Partial<Config> = {}): Promise<TestApp> {
   const database = await createDatabase();
-  const config: Config = { ...loadConfig(), databaseUrl: database.url, ...overrides };
+  const config: Config = {
+    ...loadConfig(),
+    databaseUrl: database.url,
+    runWorker: false,
+    ...overrides,
+  };
   const pool = createPool(config.databaseUrl);
   await migrate(pool);
   await seed(pool, config);
   const deps: Deps = { pool, config, gateway: createSimulatedGateway(config) };
   const app = await buildApp(deps, { logger: false });
+  const worker = config.runWorker ? startWorker(pool, app.log) : undefined;
 
   return {
     app,
@@ -60,6 +67,7 @@ export async function testApp(overrides: Partial<Config> = {}): Promise<TestApp>
     },
     async close() {
       await app.close();
+      await worker?.stop();
       await pool.end();
       await database.drop();
     },

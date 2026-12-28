@@ -35,6 +35,18 @@ export async function findTicket(db: Db, id: string): Promise<Ticket | null> {
   return rows[0] ?? null;
 }
 
+/** Único caminho da resposta do gateway até o ingresso. Se ele já não está pendente, nada muda. */
+export async function settleTicket(
+  tx: Db,
+  ticketId: string,
+  outcome: 'approved' | 'declined',
+): Promise<void> {
+  await tx.query("UPDATE tickets SET status = $2 WHERE id = $1 AND status = 'pending'", [
+    ticketId,
+    outcome === 'approved' ? 'confirmed' : 'declined',
+  ]);
+}
+
 export async function listByBuyer(
   db: Db,
   userId: string,

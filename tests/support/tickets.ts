@@ -1,6 +1,8 @@
 import type { Db } from '../../src/db.ts';
+import { deliverDue } from '../../src/gateway/simulated.ts';
 import { newId } from '../../src/ids.ts';
-import type { TicketStatus } from '../../src/tickets/tickets.ts';
+import { purchaseTicket } from '../../src/tickets/purchase.ts';
+import { findTicket, type Ticket, type TicketStatus } from '../../src/tickets/tickets.ts';
 import type { TestApp } from './app.ts';
 import { postForm } from './events.ts';
 
@@ -40,6 +42,49 @@ export async function insertTicket(
     [id, eventId, id.slice(4).toUpperCase(), status, priceCents, channel, buyerId, buyerEmail],
   );
   return id;
+}
+
+/**
+ * Compra de verdade e deixa o ingresso no status pedido, sem esperar o gateway.
+ * O pendente usa cartão de resposta lenta, que só vence em 31 s ou mais.
+ */
+export async function buyTicket(
+  t: TestApp,
+  {
+    eventId,
+    status = 'confirmed',
+    channel = 'partner',
+    buyerId = null,
+    buyerEmail = 'comprador@example.com',
+    cardNumber = PURCHASE_CARDS[status],
+  }: {
+    eventId: string;
+    status?: 'pending' | 'confirmed' | 'declined';
+    channel?: 'web' | 'partner';
+    buyerId?: string | null;
+    buyerEmail?: string;
+    cardNumber?: string;
+  },
+): Promise<Ticket> {
+  const input = { eventId, channel, buyerId, buyerEmail, cardNumber };
+  const result = await purchaseTicket(t.pool, input, t.deps.gateway);
+  if (!result.ok) throw new Error(`Ticket not sold: ${result.error}`);
+  if (status !== 'pending') await answerNow(t, result.ticket.id);
+  const ticket = await findTicket(t.pool, result.ticket.id);
+  if (ticket?.status !== status) throw new Error(`Expected ${status}, got ${ticket?.status}`);
+  return ticket;
+}
+
+const PURCHASE_CARDS = {
+  pending: CARDS.slowApproved,
+  confirmed: CARDS.approved,
+  declined: CARDS.declined,
+};
+
+/** Antecipa a resposta do gateway a um ingresso e a entrega. */
+export async function answerNow(t: TestApp, ticketId: string): Promise<void> {
+  await t.pool.query('UPDATE gateway_requests SET due_at = now() WHERE ticket_id = $1', [ticketId]);
+  await deliverDue(t.pool);
 }
 
 /** Compra pela vitrine, como o navegador faz. */
