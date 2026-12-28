@@ -9,6 +9,7 @@ import type { Config } from './config.ts';
 import { eventRoutes } from './events/routes.ts';
 import type { Gateway } from './gateway/simulated.ts';
 import { registerOrganizerScope } from './organizer/scope.ts';
+import { partnerRoutes } from './partner/routes.ts';
 import { ticketRoutes } from './tickets/routes.ts';
 import { html, layout, sendHtml, sendNotFound } from './web/html.ts';
 
@@ -21,7 +22,12 @@ declare module 'fastify' {
 export type Deps = { pool: pg.Pool; config: Config; gateway: Gateway };
 export type FeatureRoutes = (scope: FastifyInstance, deps: Deps) => void;
 
-export const publicRoutes: FeatureRoutes[] = [eventRoutes, accountRoutes, ticketRoutes];
+export const publicRoutes: FeatureRoutes[] = [
+  eventRoutes,
+  accountRoutes,
+  ticketRoutes,
+  partnerRoutes,
+];
 
 const LOGGER = {
   serializers: {
@@ -37,7 +43,12 @@ export async function buildApp(
   deps: Deps,
   { logger = true }: { logger?: boolean } = {},
 ): Promise<FastifyInstance> {
-  const app: FastifyInstance = fastify({ logger: logger && LOGGER });
+  const app: FastifyInstance = fastify({
+    logger: logger && LOGGER,
+    // Acima do que o Node aceita em uma URL: id longo é só inexistente, e não 414 antes dos hooks.
+    routerOptions: { maxParamLength: 16 * 1024 },
+    rewriteUrl: (request) => escapeMalformedPath(request.url ?? '/'),
+  });
 
   await app.register(cookie);
   await app.register(formbody);
@@ -71,4 +82,21 @@ export async function buildApp(
   await registerOrganizerScope(app, deps);
 
   return app;
+}
+
+/**
+ * Escapa o `%` dos trechos do caminho que não decodificam. Sem isto, o Fastify responde 400 antes
+ * dos hooks; com isto, o trecho vira um id inexistente.
+ */
+function escapeMalformedPath(url: string): string {
+  const [path = ''] = url.split('?', 1);
+  const escaped = path.split('/').map((segment) => {
+    try {
+      decodeURIComponent(segment);
+      return segment;
+    } catch {
+      return segment.replaceAll('%', '%25');
+    }
+  });
+  return escaped.join('/') + url.slice(path.length);
 }

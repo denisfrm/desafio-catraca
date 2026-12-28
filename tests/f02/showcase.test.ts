@@ -49,6 +49,14 @@ test('F02-03 rascunho fica fora da vitrine e da página pública até ser public
   expect(page.body).toContain('Segredo');
 });
 
+test.each(['%ff', '%zz', '%'])('F02-03 id mal codificado "%s" mostra a página 404', async (id) => {
+  const response = await visit(`/eventos/${id}`);
+
+  expect(response.statusCode).toBe(404);
+  expect(response.headers['content-type']).toMatch(/^text\/html/);
+  expect(response.body).toBe((await visit('/eventos/evt_naoexiste000')).body);
+});
+
 test('F02-07 a página de gestão do rascunho publica o evento, e a do publicado ainda edita', async () => {
   const id = await createEventAs(t, cookie);
   const manage = async () =>
