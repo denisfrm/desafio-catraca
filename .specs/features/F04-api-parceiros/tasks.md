@@ -14,5 +14,5 @@
 
 ## Handoff
 
-**Settled mid-build:** `maxParamLength` aumentado em `src/app.ts`. Com o padrão, um id com mais de 100 caracteres recebia 414 do Fastify antes dos hooks, em vez de 401, 422 ou 404.
+**Settled mid-build:** `maxParamLength` aumentado em `src/app.ts`. Com o padrão, um id com mais de 100 caracteres recebia 414 do Fastify antes dos hooks, em vez de 401, 422 ou 404. Pelo mesmo motivo, `rewriteUrl` escapa o trecho do caminho com codificação percentual inválida, que recebia 400.
 **Dispatched:** none

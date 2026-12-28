@@ -47,6 +47,7 @@ export async function buildApp(
     logger: logger && LOGGER,
     // Acima do que o Node aceita em uma URL: id longo é só inexistente, e não 414 antes dos hooks.
     routerOptions: { maxParamLength: 16 * 1024 },
+    rewriteUrl: (request) => escapeMalformedPath(request.url ?? '/'),
   });
 
   await app.register(cookie);
@@ -81,4 +82,21 @@ export async function buildApp(
   await registerOrganizerScope(app, deps);
 
   return app;
+}
+
+/**
+ * Escapa o `%` dos trechos do caminho que não decodificam. Sem isto, o Fastify responde 400 antes
+ * dos hooks; com isto, o trecho vira um id inexistente.
+ */
+function escapeMalformedPath(url: string): string {
+  const [path = ''] = url.split('?', 1);
+  const escaped = path.split('/').map((segment) => {
+    try {
+      decodeURIComponent(segment);
+      return segment;
+    } catch {
+      return segment.replaceAll('%', '%25');
+    }
+  });
+  return escaped.join('/') + url.slice(path.length);
 }
