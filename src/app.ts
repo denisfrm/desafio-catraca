@@ -6,6 +6,7 @@ import { accountRoutes } from './accounts/routes.ts';
 import { SESSION_COOKIE, userFromSession } from './accounts/sessions.ts';
 import type { User } from './accounts/users.ts';
 import type { Config } from './config.ts';
+import { eventRoutes } from './events/routes.ts';
 import { registerOrganizerScope } from './organizer/scope.ts';
 import { html, layout, sendHtml, sendNotFound } from './web/html.ts';
 
@@ -18,20 +19,7 @@ declare module 'fastify' {
 export type Deps = { pool: pg.Pool; config: Config };
 export type FeatureRoutes = (scope: FastifyInstance, deps: Deps) => void;
 
-const homeRoutes: FeatureRoutes = (scope) => {
-  scope.get('/', (request, reply) =>
-    sendHtml(
-      reply,
-      layout({
-        title: 'Eventos',
-        user: request.user,
-        body: html`<p>Ingressos para eventos pequenos.</p>`,
-      }),
-    ),
-  );
-};
-
-export const publicRoutes: FeatureRoutes[] = [homeRoutes, accountRoutes];
+export const publicRoutes: FeatureRoutes[] = [eventRoutes, accountRoutes];
 
 const LOGGER = {
   serializers: {

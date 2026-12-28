@@ -72,3 +72,4 @@ A pasta de cada feature tem a spec (`spec.md`), o plano (`design.md` e `tasks.md
 - **Gates isolados**: os testes usam um Postgres descartável, em outro projeto Compose, com um banco por arquivo de teste. Rodam com o produto no ar sem tocar nos dados dele, e várias worktrees rodam ao mesmo tempo.
 - **Senhas e sessões**: a senha é guardada como hash `scrypt` com sal próprio. A sessão vive no banco, por 7 dias, e o banco guarda só o hash do token. Sair apaga a sessão, então o cookie antigo deixa de valer.
 - **Área do organizador**: uma única verificação cobre tudo sob `/organizador`, inclusive endereço inexistente. Visitante vai para o login e participante recebe 403.
+- **Vagas**: são contadas a partir dos ingressos, em uma única view do banco (`event_seats`), sem contador guardado que possa divergir. Editar e publicar travam a linha do evento antes de conferir estado e vagas, então a lotação nunca fica abaixo do que já foi vendido.
