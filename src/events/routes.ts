@@ -1,5 +1,7 @@
 import type { FastifyRequest } from 'fastify';
+import type { User } from '../accounts/users.ts';
 import type { FeatureRoutes } from '../app.ts';
+import { fieldError } from '../web/form.ts';
 import { formatBRL, formatDateTime } from '../web/format.ts';
 import { type Html, html, layout, sendHtml, sendNotFound } from '../web/html.ts';
 import { type EventWithSeats, findOnSale, listOnSale } from './events.ts';
@@ -12,9 +14,29 @@ export const eventRoutes: FeatureRoutes = (scope, { pool }) => {
   scope.get<{ Params: { id: string } }>('/eventos/:id', async (request, reply) => {
     const event = await findOnSale(pool, request.params.id);
     if (!event) return sendNotFound(request, reply);
-    return sendHtml(reply, layout({ title: event.name, user: request.user, body: details(event) }));
+    return sendHtml(reply, eventPage(request, event));
   });
 };
+
+export function eventPage(request: FastifyRequest, event: EventWithSeats, error?: string): string {
+  const { user } = request;
+  return layout({
+    title: event.name,
+    user,
+    body: html`${details(event)}
+${fieldError(error)}
+${event.available > 0 && purchaseSection(event.id, user)}`,
+  });
+}
+
+function purchaseSection(eventId: string, user: User | null): Html | false {
+  if (!user) return html`<p><a href="/entrar">Entre para comprar</a></p>`;
+  if (user.role !== 'participant') return false;
+  return html`<form method="post" action="/eventos/${eventId}/compras">
+<label>Número do cartão, com 16 dígitos <input name="cardNumber" inputmode="numeric" pattern="[0-9]{16}" required></label>
+<button>Comprar</button>
+</form>`;
+}
 
 function showcasePage(request: FastifyRequest, events: EventWithSeats[]): string {
   const items = events.map(

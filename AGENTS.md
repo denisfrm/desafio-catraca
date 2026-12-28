@@ -30,6 +30,8 @@ Comece aqui. O produto é um app Fastify em TypeScript sobre Postgres, com HTML 
 | Contas, sessão e chave de parceiro | [src/accounts](src/accounts) |
 | Escopo e rotas do organizador | [src/organizer/scope.ts](src/organizer/scope.ts) |
 | Eventos: regras, formulário e rotas | [src/events](src/events) |
+| Compra, ingressos e "Meus ingressos" | [src/tickets](src/tickets) |
+| Gateway simulado e worker das respostas | [src/gateway/simulated.ts](src/gateway/simulated.ts) |
 | Página de gestão e lista de seções | [src/events/manage](src/events/manage) |
 | HTML, formulários, dinheiro e datas | [src/web](src/web) |
 | Migrations | [migrations](migrations) |
@@ -59,6 +61,7 @@ Comece aqui. O produto é um app Fastify em TypeScript sobre Postgres, com HTML 
 - Vagas vêm só de `seatsOf` ou de `EventWithSeats`, nunca de outra contagem. O que depende de vagas ou do estado do evento chama `lockEvent` primeiro e lê depois, em outro comando.
 - Evento para o organizador vem de `findOwned`, que filtra pelo dono; sem linha, responda `sendNotFound`.
 - IDs vêm de `newId`. Mudança de esquema é um arquivo novo `NNN_nome.sql`; migration já integrada nunca é editada.
+- Só `purchaseTicket` cria ingresso, nos dois canais; quem chama valida o cartão antes, com `isValidCard`. A resposta do gateway chega ao ingresso só por `settleTicket`, que muda apenas o que está `pending`.
 - Todo HTML passa por `html`, que escapa os valores. `raw` só para texto fixo do próprio código.
 - Formulário: leia com `textField`, valide tudo antes de escrever, responda 422 com a página e os valores digitados, e 303 no sucesso. Nenhuma mudança por GET. Caractere nulo é valor inválido.
 - Senha, cookie, corpo de requisição e número de cartão nunca vão para o log.
@@ -67,5 +70,6 @@ Comece aqui. O produto é um app Fastify em TypeScript sobre Postgres, com HTML 
 
 - Ficam em `tests/fNN/*.test.ts` e usam Postgres real, por `testApp()`. Cada arquivo tem o próprio banco.
 - O nome começa com o ID do requisito que o teste prova: `F01-05 cadastro válido cria participante`. Todo critério tem ao menos um teste.
+- Para ter um ingresso `pending`, `confirmed` ou `declined`, use `buyTicket` (`tests/support/tickets.ts`), que compra de verdade; `answerNow` antecipa a resposta do gateway. `testApp()` só inicia o worker com `runWorker: true`.
 - O teste sai do critério, não da implementação, e confere o estado resultante, não chamadas.
 - Nunca pule, apague nem afrouxe um teste para o gate passar.

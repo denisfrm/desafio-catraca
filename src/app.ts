@@ -7,7 +7,9 @@ import { SESSION_COOKIE, userFromSession } from './accounts/sessions.ts';
 import type { User } from './accounts/users.ts';
 import type { Config } from './config.ts';
 import { eventRoutes } from './events/routes.ts';
+import type { Gateway } from './gateway/simulated.ts';
 import { registerOrganizerScope } from './organizer/scope.ts';
+import { ticketRoutes } from './tickets/routes.ts';
 import { html, layout, sendHtml, sendNotFound } from './web/html.ts';
 
 declare module 'fastify' {
@@ -16,10 +18,10 @@ declare module 'fastify' {
   }
 }
 
-export type Deps = { pool: pg.Pool; config: Config };
+export type Deps = { pool: pg.Pool; config: Config; gateway: Gateway };
 export type FeatureRoutes = (scope: FastifyInstance, deps: Deps) => void;
 
-export const publicRoutes: FeatureRoutes[] = [eventRoutes, accountRoutes];
+export const publicRoutes: FeatureRoutes[] = [eventRoutes, accountRoutes, ticketRoutes];
 
 const LOGGER = {
   serializers: {
