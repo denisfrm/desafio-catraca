@@ -9,7 +9,7 @@
 
 - [x] **S1** Painel com os seis números - F07-01..03, X-12
 - [x] **S2** Encontros com lotação, API, check-in e cancelamento - X-11, X-13, X-14, X-15
-- [ ] **S3** Fluxo do avaliador por script - F07-20
+- [x] **S3** Fluxo do avaliador por script - F07-20
   Where: `scripts/flow.sh`, `scripts/flow.mjs`, `package.json`, `README.md`
 
 ## Checks
@@ -19,5 +19,5 @@ Proof: npm run flow
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** a rajada do passo 15 roda o comando do brief (`xargs` e `curl`), e não `fetch`, para cumprir o fluxo ao pé da letra. O resto de `flow.mjs` usa só `fetch`.
 **Dispatched:** none
