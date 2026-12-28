@@ -36,6 +36,7 @@ Comece aqui. O produto é um app Fastify em TypeScript sobre Postgres, com HTML 
 | Cancelamento de evento | [src/cancellation](src/cancellation) |
 | Página de gestão e lista de seções | [src/events/manage](src/events/manage) |
 | Check-in: regras, seção e rota | [src/checkin](src/checkin) |
+| Painel do evento | [src/dashboard](src/dashboard) |
 | HTML, formulários, dinheiro e datas | [src/web](src/web) |
 | Migrations | [migrations](migrations) |
 | Apoio dos testes | [tests/support](tests/support) |
