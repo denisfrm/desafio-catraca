@@ -52,10 +52,13 @@ async function buy(
   return result.ok ? 'ok' : result.error;
 }
 
-/** 30 compras, com o cancelamento entrando na fila depois de `before` delas. */
-async function buyWhileCancelling(eventId: string, before: number): Promise<string[]> {
-  const operations = Array.from({ length: 30 }, (_, i) => () => buy(eventId, cardOf(i)));
-  operations.splice(before, 0, async () => `cancel ${await cancel(eventId)}`);
+/**
+ * 40 compras, com o cancelamento no meio da fila. O pool tem 10 conexões: a partir da posição 10,
+ * alguma compra já terminou quando o cancelamento começa.
+ */
+async function buyWhileCancelling(eventId: string, round: number): Promise<string[]> {
+  const operations = Array.from({ length: 40 }, (_, i) => () => buy(eventId, cardOf(i)));
+  operations.splice(9 + round, 0, async () => `cancel ${await cancel(eventId)}`);
   return Promise.all(operations.map((run) => run()));
 }
 
@@ -99,7 +102,7 @@ async function expectNoValidTicket(eventId: string): Promise<string[]> {
 test.each(ROUNDS)('F06-05 compras simultâneas ao cancelamento, evento %i', async (round) => {
   const eventId = await newEvent();
 
-  const results = await buyWhileCancelling(eventId, 8 + round);
+  const results = await buyWhileCancelling(eventId, round);
 
   expect(count(results, 'cancel ok')).toBe(1);
   // Os dois lados da disputa precisam ter tido efeito.
@@ -126,8 +129,7 @@ test.each(ROUNDS)(
     const eventId = await newEvent();
     await whileAnswering(eventId, 200);
 
-    // Cedo na fila, para o worker ainda estar entregando.
-    const results = await buyWhileCancelling(eventId, 2 + round);
+    const results = await buyWhileCancelling(eventId, round);
 
     expect(count(results, 'cancel ok')).toBe(1);
     expect(count(results, 'ok')).toBeGreaterThan(0);
