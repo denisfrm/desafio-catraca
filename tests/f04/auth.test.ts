@@ -59,9 +59,10 @@ test('F04-02 a sessão do organizador não substitui a chave', async () => {
   expect(response.statusCode).toBe(401);
 });
 
-test('X-03 a chave da seed é aceita na listagem e na compra', async () => {
+test('X-03 a chave da seed é aceita nas três rotas', async () => {
   expect((await partnerGet(t, '/events')).statusCode).toBe(200);
   expect((await buyOnPartner(t, eventId)).statusCode).toBe(202);
+  expect((await partnerGet(t, `/tickets/${ticketId}`)).statusCode).toBe(200);
 });
 
 test('X-03 com a chave da seed, rota inexistente responde 404 em JSON', async () => {

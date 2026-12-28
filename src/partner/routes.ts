@@ -4,6 +4,7 @@ import { isValidEmail } from '../accounts/users.ts';
 import type { FeatureRoutes } from '../app.ts';
 import { listOnSale } from '../events/events.ts';
 import { isValidCard, purchaseTicket } from '../tickets/purchase.ts';
+import { findTicket } from '../tickets/tickets.ts';
 import { toIsoBrasilia } from '../web/format.ts';
 
 export const partnerRoutes: FeatureRoutes = (scope, { pool, gateway }) => {
@@ -55,6 +56,13 @@ export const partnerRoutes: FeatureRoutes = (scope, { pool, gateway }) => {
         }
         const { id, code, status } = result.ticket;
         return reply.code(202).send({ ticketId: id, code, status });
+      });
+
+      api.get<{ Params: { id: string } }>('/tickets/:id', async (request, reply) => {
+        const ticket = await findTicket(pool, request.params.id);
+        if (!ticket) return sendError(reply, 404, 'ticket_not_found');
+        const { id, code, eventId, status, checkedIn } = ticket;
+        return { ticketId: id, code, eventId, status, checkedIn };
       });
     },
     { prefix: '/api/partner' },

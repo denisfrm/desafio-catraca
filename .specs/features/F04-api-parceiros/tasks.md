@@ -9,7 +9,7 @@
 
 - [x] **S1** Chave e listagem - F04-02, F04-04, X-03, X-05
 - [x] **S2** Compra com a ordem dos erros - F04-01, F04-03, F04-20
-- [ ] **S3** Consulta e encontro com a vitrine - F04-05, X-06
+- [x] **S3** Consulta e encontro com a vitrine - F04-05, X-06
 - [ ] **S4** Rajada por HTTP - F04-06
 
 ## Handoff
