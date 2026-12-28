@@ -10,6 +10,7 @@ Comece aqui. O produto é um app Fastify em TypeScript sobre Postgres, com HTML 
 | `npm run down` | Derruba tudo; os dados do banco ficam |
 | `npm run gates` | Checagem de tipos, lint e todos os testes |
 | `bash scripts/gates.sh tests/fNN` | Só os testes de uma feature, com o nome de cada um |
+| `npm run flow` | Passos 1 a 17 do Fluxo do avaliador em um clone limpo do commit atual, com projeto e porta próprios |
 | `bash scripts/check-env.sh` | Prova subir, gates, derrubar e subir de novo em um clone limpo do commit atual |
 
 - Nenhum comando exige `npm install` na máquina nem arquivo `.env`.
@@ -36,8 +37,10 @@ Comece aqui. O produto é um app Fastify em TypeScript sobre Postgres, com HTML 
 | Cancelamento de evento | [src/cancellation](src/cancellation) |
 | Página de gestão e lista de seções | [src/events/manage](src/events/manage) |
 | Check-in: regras, seção e rota | [src/checkin](src/checkin) |
+| Painel do evento | [src/dashboard](src/dashboard) |
 | HTML, formulários, dinheiro e datas | [src/web](src/web) |
 | Migrations | [migrations](migrations) |
+| Fluxo do avaliador por script | [scripts/flow.sh](scripts/flow.sh), [scripts/flow.mjs](scripts/flow.mjs) |
 | Apoio dos testes | [tests/support](tests/support) |
 
 ## Processo

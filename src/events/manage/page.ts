@@ -25,7 +25,6 @@ export async function renderManagePage(
 <dt>Local</dt><dd>${event.location}</dd>
 <dt>Lotação</dt><dd>${event.capacity}</dd>
 <dt>Preço</dt><dd>${formatBRL(event.priceCents)}</dd>
-<dt>Vagas disponíveis</dt><dd>${event.available}</dd>
 </dl>
 ${
   event.status === 'draft' &&

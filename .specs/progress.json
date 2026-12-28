@@ -7,6 +7,6 @@
     { "id": "F04", "name": "API de parceiros", "wave": 4, "dir": ".specs/features/F04-api-parceiros", "status": "concluída", "pr": "https://github.com/denisfrm/desafio-catraca/pull/4", "latestEvaluation": ".specs/features/F04-api-parceiros/evaluations/02-952fb9e.md" },
     { "id": "F05", "name": "Check-in", "wave": 4, "dir": ".specs/features/F05-checkin", "status": "concluída", "pr": "https://github.com/denisfrm/desafio-catraca/pull/5", "latestEvaluation": ".specs/features/F05-checkin/evaluations/01-b8465b4.md" },
     { "id": "F06", "name": "Cancelamento de evento", "wave": 4, "dir": ".specs/features/F06-cancelamento", "status": "concluída", "pr": "https://github.com/denisfrm/desafio-catraca/pull/6", "latestEvaluation": ".specs/features/F06-cancelamento/evaluations/01-81142c0.md" },
-    { "id": "F07", "name": "Painel do evento", "wave": 5, "dir": ".specs/features/F07-painel", "status": "planejada", "pr": null, "latestEvaluation": null }
+    { "id": "F07", "name": "Painel do evento", "wave": 5, "dir": ".specs/features/F07-painel", "status": "concluída", "pr": "https://github.com/denisfrm/desafio-catraca/pull/7", "latestEvaluation": ".specs/features/F07-painel/evaluations/01-d9fe48b.md" }
   ]
 }

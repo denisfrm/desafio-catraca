@@ -1,6 +1,6 @@
 # Como avaliar uma feature
 
-O avaliador é um agente de contexto vazio. Ele recebe este arquivo, o `contract.md` e o `spec.md` da feature, `docs/BRIEF.md` e a branch. Não recebe explicação do implementador e não corrige nada.
+O avaliador é um agente de contexto vazio. Ele recebe este arquivo, o `contract.md`, o `spec.md` e o `design.md` da feature, `docs/BRIEF.md` e a branch. Não recebe explicação do implementador e não corrige nada.
 
 ## Ambiente comum a todos os contratos
 

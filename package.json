@@ -7,7 +7,8 @@
   "scripts": {
     "up": "docker compose up -d --build --wait",
     "down": "docker compose down --remove-orphans",
-    "gates": "bash scripts/gates.sh"
+    "gates": "bash scripts/gates.sh",
+    "flow": "bash scripts/flow.sh"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.6",
