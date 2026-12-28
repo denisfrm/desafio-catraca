@@ -7,7 +7,7 @@
 
 ## Slices
 
-- [ ] **S1** Subir o app vazio, entrar com a conta da seed e rodar os gates - F01-04, F01-20, F01-23
+- [x] **S1** Subir o app vazio, entrar com a conta da seed e rodar os gates - F01-04, F01-20, F01-23
   Where: `compose.yml`, `compose.gates.yml`, `Dockerfile`, `package.json`, `scripts/gates.sh`, `migrations/001_accounts.sql`, `src/`, `tests/support/app.ts`
 - [ ] **S2** Cadastro, sessão e sair - F01-05..07, F01-21, F01-22
 - [ ] **S3** Área de organizador fechada - F01-08

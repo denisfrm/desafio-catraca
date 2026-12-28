@@ -1,0 +1,25 @@
+{
+  "name": "catraca",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "up": "docker compose up -d --build --wait",
+    "down": "docker compose down --remove-orphans",
+    "gates": "bash scripts/gates.sh"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.6",
+    "@fastify/formbody": "9.0.2",
+    "fastify": "5.12.10",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
