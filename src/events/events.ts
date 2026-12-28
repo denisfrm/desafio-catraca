@@ -25,6 +25,10 @@ const COLUMNS = `e.id, e.organizer_id AS "organizerId", e.name, e.starts_at AS "
 const SELECT_WITH_SEATS = `SELECT ${COLUMNS}, s.occupied, s.available
   FROM events e JOIN event_seats s ON s.event_id = e.id`;
 
+const MAX_TEXT = 200;
+const MAX_CAPACITY = 1_000_000;
+const MAX_PRICE_CENTS = 100_000_000;
+
 const isEventId = (id: string) => /^evt_[a-z0-9]+$/.test(id);
 
 export function parseEventForm(
@@ -34,19 +38,25 @@ export function parseEventForm(
   const field = (name: string) => textField(body, name).trim();
 
   const name = field('name');
-  if (name === '') errors.name = 'Informe o nome';
+  const nameError = textError(name);
+  if (nameError) errors.name = nameError;
 
   const startsAt = parseLocalDateTime(field('startsAt'));
   if (!startsAt) errors.startsAt = 'Informe a data e a hora de início';
+  else if (startsAt.getTime() <= Date.now()) errors.startsAt = 'A data precisa estar no futuro';
 
   const location = field('location');
-  if (location === '') errors.location = 'Informe o local';
+  const locationError = textError(location);
+  if (locationError) errors.location = locationError;
 
   const capacity = parseCapacity(field('capacity'));
-  if (capacity === null) errors.capacity = 'Informe a lotação';
+  if (capacity === null) errors.capacity = 'A lotação precisa ser um inteiro de 1 a 1.000.000';
 
   const priceCents = parsePrice(field('price'));
-  if (priceCents === null) errors.price = 'Informe o preço';
+  if (priceCents === null) {
+    errors.price =
+      'O preço precisa ser maior que zero e até R$ 1.000.000,00, sem separador de milhar, como 1000,00';
+  }
 
   if (!startsAt || capacity === null || priceCents === null || Object.keys(errors).length > 0) {
     return { ok: false, errors };
@@ -54,14 +64,23 @@ export function parseEventForm(
   return { ok: true, value: { name, startsAt, location, capacity, priceCents } };
 }
 
-function parseCapacity(text: string): number | null {
-  return /^\d+$/.test(text) ? Number(text) : null;
+function textError(text: string): string | null {
+  if (text === '') return 'Campo obrigatório';
+  if (text.includes('\0')) return 'Texto inválido';
+  return [...text].length > MAX_TEXT ? `Use até ${MAX_TEXT} caracteres` : null;
 }
 
-/** Centavos, a partir de reais com vírgula ou ponto decimal. */
+function parseCapacity(text: string): number | null {
+  const capacity = /^\d+$/.test(text) ? Number(text) : 0;
+  return capacity >= 1 && capacity <= MAX_CAPACITY ? capacity : null;
+}
+
+/** Centavos, a partir de reais. `1.000` é recusado: pode ser mil ou um. */
 function parsePrice(text: string): number | null {
   const match = /^(\d+)(?:[.,](\d{2}))?$/.exec(text);
-  return match ? Number(match[1]) * 100 + Number(match[2] ?? 0) : null;
+  if (!match) return null;
+  const cents = Number(match[1]) * 100 + Number(match[2] ?? 0);
+  return cents > 0 && cents <= MAX_PRICE_CENTS ? cents : null;
 }
 
 export async function createEvent(db: Db, organizerId: string, input: EventInput): Promise<Event> {
