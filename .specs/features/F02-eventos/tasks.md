@@ -11,7 +11,7 @@
 - [x] **S2** Validação e formato dos campos - F02-02, F02-20, F02-21, F02-23, F02-24
 - [x] **S3** Publicar e vitrine - F02-03, F02-04, F02-22, F02-25, F02-26
 - [x] **S4** Vagas e lotação mínima - F02-05, F02-06
-- [ ] **S5** Evento alheio - F02-09
+- [x] **S5** Evento alheio - F02-09
 
 ## Handoff
 
