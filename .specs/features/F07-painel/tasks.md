@@ -8,7 +8,7 @@
 ## Slices
 
 - [x] **S1** Painel com os seis números - F07-01..03, X-12
-- [ ] **S2** Encontros com lotação, API, check-in e cancelamento - X-11, X-13, X-14, X-15
+- [x] **S2** Encontros com lotação, API, check-in e cancelamento - X-11, X-13, X-14, X-15
 - [ ] **S3** Fluxo do avaliador por script - F07-20
   Where: `scripts/flow.sh`, `scripts/flow.mjs`, `package.json`, `README.md`
 
