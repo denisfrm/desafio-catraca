@@ -54,6 +54,7 @@ Chave de parceiro (`$KEY`, cabeçalho `X-Api-Key`): `catraca-parceiro-local`
 | Como cada feature é avaliada | [docs/EVALUATION.md](docs/EVALUATION.md) |
 | Estado do projeto, por feature | [.specs/progress.json](.specs/progress.json) |
 | Decisões de projeto | [.specs/STATE.md](.specs/STATE.md) |
+| Commits citados nos relatórios e seus códigos atuais | [docs/COMMITS.md](docs/COMMITS.md) |
 | Porta de entrada dos agentes | [AGENTS.md](AGENTS.md) |
 
 Cada feature tem uma pasta com a spec, o plano (`tasks.md`, com as etapas, e `design.md`, com as decisões técnicas), o contrato e, na subpasta `evaluations`, um relatório por avaliação. O mais recente de cada uma está em [.specs/progress.json](.specs/progress.json).
