@@ -1,5 +1,6 @@
 import type { Db } from '../db.ts';
-import { verifyPassword } from './password.ts';
+import { newId } from '../ids.ts';
+import { hashPassword, verifyPassword } from './password.ts';
 
 export type User = {
   id: string;
@@ -19,6 +20,20 @@ export function isValidEmail(value: unknown): value is string {
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
+}
+
+export async function createParticipant(
+  db: Db,
+  { name, email, password }: { name: string; email: string; password: string },
+): Promise<User | 'email_taken'> {
+  const { rows } = await db.query<User>(
+    `INSERT INTO users (id, name, email, password_hash, role)
+     VALUES ($1, $2, $3, $4, 'participant')
+     ON CONFLICT (email) DO NOTHING
+     RETURNING id, name, email, role`,
+    [newId('usr'), name, normalizeEmail(email), await hashPassword(password)],
+  );
+  return rows[0] ?? 'email_taken';
 }
 
 export async function authenticate(db: Db, email: string, password: string): Promise<User | null> {

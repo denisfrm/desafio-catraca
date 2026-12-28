@@ -19,8 +19,12 @@ export async function userFromSession(db: Db, token: string): Promise<User | nul
   const { rows } = await db.query<User>(
     `SELECT u.id, u.name, u.email, u.role
        FROM sessions s JOIN users u ON u.id = s.user_id
-      WHERE s.token_hash = $1`,
+      WHERE s.token_hash = $1 AND s.expires_at > now()`,
     [sha256(token)],
   );
   return rows[0] ?? null;
+}
+
+export async function deleteSession(db: Db, token: string): Promise<void> {
+  await db.query('DELETE FROM sessions WHERE token_hash = $1', [sha256(token)]);
 }

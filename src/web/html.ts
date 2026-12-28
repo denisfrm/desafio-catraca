@@ -74,7 +74,13 @@ ${body}
 function navigation(user: User | null): Html {
   return html`<nav>
 <a href="/">Catraca</a>
-${user ? html`<span>${user.name}</span>` : html`<a href="/entrar">Entrar</a>`}
+${
+  user
+    ? html`<span>${user.name}</span>
+<form method="post" action="/sair"><button>Sair</button></form>`
+    : html`<a href="/entrar">Entrar</a>
+<a href="/cadastro">Criar conta</a>`
+}
 </nav>`;
 }
 
