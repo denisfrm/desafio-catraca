@@ -1,6 +1,7 @@
 import type { User } from '../../accounts/users.ts';
 import { formatBRL, formatDateTime } from '../../web/format.ts';
 import { type Html, html, layout } from '../../web/html.ts';
+import type { EventWithSeats } from '../events.ts';
 import { type EventFormState, eventForm, valuesOf } from '../form.ts';
 import { type ManageContext, sections } from './sections.ts';
 
@@ -26,12 +27,22 @@ export async function renderManagePage(
 <dt>Preço</dt><dd>${formatBRL(event.priceCents)}</dd>
 <dt>Vagas disponíveis</dt><dd>${event.available}</dd>
 </dl>
+${
+  event.status === 'draft' &&
+  html`<form method="post" action="/organizador/eventos/${event.id}/publicar">
+<button>Publicar</button>
+</form>`
+}
 ${parts}
-<h2>Editar evento</h2>
+${event.status !== 'cancelled' && editSection(event, form)}`,
+  });
+}
+
+function editSection(event: EventWithSeats, form?: EventFormState): Html {
+  return html`<h2>Editar evento</h2>
 ${eventForm({
   action: `/organizador/eventos/${event.id}`,
   submit: 'Salvar',
   ...(form ?? { values: valuesOf(event), errors: {} }),
-})}`,
-  });
+})}`;
 }

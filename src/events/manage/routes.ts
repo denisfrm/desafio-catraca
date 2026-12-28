@@ -1,6 +1,7 @@
-import type { FastifyRequest } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { User } from '../../accounts/users.ts';
 import type { FeatureRoutes } from '../../app.ts';
+import { fieldError } from '../../web/form.ts';
 import { formatDateTime } from '../../web/format.ts';
 import { html, layout, sendHtml, sendNotFound } from '../../web/html.ts';
 import {
@@ -9,10 +10,14 @@ import {
   findOwned,
   listOwned,
   parseEventForm,
+  publishEvent,
   updateEvent,
 } from '../events.ts';
 import { type EventFormState, eventForm, submittedValues } from '../form.ts';
 import { renderManagePage, STATUS_LABELS } from './page.ts';
+
+const CANNOT_EDIT = 'Evento cancelado não pode ser editado';
+const CANNOT_PUBLISH = 'Só um rascunho pode ser publicado';
 
 type ById = { Params: { id: string } };
 
@@ -47,6 +52,7 @@ export const manageRoutes: FeatureRoutes = (scope, { pool }) => {
     const { id } = request.params;
     const event = await findOwned(pool, organizerId(request), id);
     if (!event) return sendNotFound(request, reply);
+    if (event.status === 'cancelled') return sendConflict(request, reply, id, CANNOT_EDIT);
 
     const form = parseEventForm(request.body);
     if (!form.ok) {
@@ -54,9 +60,33 @@ export const manageRoutes: FeatureRoutes = (scope, { pool }) => {
       const ctx = { db: pool, event, user: request.user };
       return sendHtml(reply, await renderManagePage(ctx, { form: state }), 422);
     }
-    await updateEvent(pool, organizerId(request), id, form.value);
+    const result = await updateEvent(pool, organizerId(request), id, form.value);
+    if (result === 'not_found') return sendNotFound(request, reply);
+    if (result === 'cancelled') return sendConflict(request, reply, id, CANNOT_EDIT);
     return reply.redirect(`/organizador/eventos/${id}`, 303);
   });
+
+  scope.post<ById>('/eventos/:id/publicar', async (request, reply) => {
+    const { id } = request.params;
+    const result = await publishEvent(pool, organizerId(request), id);
+    if (result === 'not_found') return sendNotFound(request, reply);
+    if (result === 'not_draft') return sendConflict(request, reply, id, CANNOT_PUBLISH);
+    return reply.redirect(`/organizador/eventos/${id}`, 303);
+  });
+
+  /** 409 com a página de gestão relida, porque o estado pode ter mudado durante o pedido. */
+  async function sendConflict(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    id: string,
+    message: string,
+  ) {
+    const event = await findOwned(pool, organizerId(request), id);
+    if (!event) return sendNotFound(request, reply);
+    const notice = fieldError(message);
+    const ctx = { db: pool, event, user: request.user };
+    return sendHtml(reply, await renderManagePage(ctx, { notice }), 409);
+  }
 };
 
 function listPage(request: FastifyRequest, events: EventWithSeats[]): string {
