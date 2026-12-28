@@ -105,11 +105,13 @@ export async function updateEvent(
   organizerId: string,
   id: string,
   input: EventInput,
-): Promise<'ok' | 'not_found' | 'cancelled'> {
+): Promise<'ok' | 'not_found' | 'cancelled' | 'below_occupied'> {
   return withTx(pool, async (tx) => {
     const event = await lockOwned(tx, organizerId, id);
     if (!event) return 'not_found';
     if (event.status === 'cancelled') return 'cancelled';
+    const { occupied } = await seatsOf(tx, id);
+    if (input.capacity < occupied) return 'below_occupied';
     await tx.query(
       `UPDATE events SET name = $2, starts_at = $3, location = $4, capacity = $5, price_cents = $6
         WHERE id = $1`,
@@ -150,6 +152,15 @@ async function lockOwned(tx: Db, organizerId: string, id: string): Promise<Event
     [id, organizerId],
   );
   return rows[0] ?? null;
+}
+
+/** Sob `lockEvent`, chame depois da trava, para contar o que foi confirmado durante a espera. */
+export async function seatsOf(db: Db, id: string): Promise<Seats> {
+  const { rows } = await db.query<Seats>(
+    'SELECT occupied, available FROM event_seats WHERE event_id = $1',
+    [id],
+  );
+  return rows[0] ?? { occupied: 0, available: 0 };
 }
 
 export async function listOnSale(db: Db): Promise<EventWithSeats[]> {

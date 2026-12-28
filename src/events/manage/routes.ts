@@ -54,15 +54,23 @@ export const manageRoutes: FeatureRoutes = (scope, { pool }) => {
     if (!event) return sendNotFound(request, reply);
     if (event.status === 'cancelled') return sendConflict(request, reply, id, CANNOT_EDIT);
 
-    const form = parseEventForm(request.body);
-    if (!form.ok) {
-      const state = { values: submittedValues(request.body), errors: form.errors };
+    const reject = async (event: EventWithSeats, errors: EventFormState['errors']) => {
+      const form = { values: submittedValues(request.body), errors };
       const ctx = { db: pool, event, user: request.user };
-      return sendHtml(reply, await renderManagePage(ctx, { form: state }), 422);
-    }
+      return sendHtml(reply, await renderManagePage(ctx, { form }), 422);
+    };
+    const form = parseEventForm(request.body);
+    if (!form.ok) return reject(event, form.errors);
+
     const result = await updateEvent(pool, organizerId(request), id, form.value);
     if (result === 'not_found') return sendNotFound(request, reply);
     if (result === 'cancelled') return sendConflict(request, reply, id, CANNOT_EDIT);
+    if (result === 'below_occupied') {
+      // Relido, porque uma venda pode ter ocupado vagas durante o pedido.
+      const current = (await findOwned(pool, organizerId(request), id)) ?? event;
+      const capacity = `A lotação não pode ser menor que as vagas ocupadas (${current.occupied})`;
+      return reject(current, { capacity });
+    }
     return reply.redirect(`/organizador/eventos/${id}`, 303);
   });
 

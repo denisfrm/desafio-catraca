@@ -1,6 +1,12 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
 import { type TestApp, testApp } from '../support/app.ts';
-import { createEventAs, eventRow, postForm, VALID_EVENT } from '../support/events.ts';
+import {
+  blockedQueries,
+  createEventAs,
+  eventRow,
+  postForm,
+  VALID_EVENT,
+} from '../support/events.ts';
 import { insertTicket } from '../support/tickets.ts';
 
 let t: TestApp;
@@ -163,7 +169,7 @@ test('F02-22 edição que espera um cancelamento em andamento responde 409', asy
       ...VALID_EVENT,
       name: 'Tarde demais',
     });
-    await waitForBlockedQuery();
+    await expect.poll(() => blockedQueries(t), { timeout: 5000 }).toBe(1);
     await tx.query('COMMIT');
     response = await edit;
   } finally {
@@ -173,21 +179,6 @@ test('F02-22 edição que espera um cancelamento em andamento responde 409', asy
   expect(response.statusCode).toBe(409);
   expect(await eventRow(t, id)).toMatchObject({ name: VALID_EVENT.name, status: 'cancelled' });
 });
-
-async function waitForBlockedQuery() {
-  await expect
-    .poll(
-      async () =>
-        (
-          await t.pool.query(
-            `SELECT count(*)::int AS n FROM pg_stat_activity
-              WHERE datname = current_database() AND wait_event_type = 'Lock'`,
-          )
-        ).rows[0].n,
-      { timeout: 5000 },
-    )
-    .toBe(1);
-}
 
 test('F02-25 vitrine sem evento à venda diz isso', async () => {
   await createEventAs(t, cookie);

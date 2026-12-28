@@ -38,3 +38,12 @@ export async function createEventAs(
 export async function eventRow(t: TestApp, id: string) {
   return (await t.pool.query('SELECT * FROM events WHERE id = $1', [id])).rows[0];
 }
+
+/** Consultas à espera de uma trava, para provar que uma operação concorrente parou nela. */
+export async function blockedQueries(t: TestApp): Promise<number> {
+  const { rows } = await t.pool.query(
+    `SELECT count(*)::int AS n FROM pg_stat_activity
+      WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+  );
+  return rows[0].n;
+}

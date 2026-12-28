@@ -56,6 +56,8 @@ Comece aqui. O produto é um app Fastify em TypeScript sobre Postgres, com HTML 
 - O ambiente é lido uma vez, em `src/config.ts`, com padrão para tudo. O resto recebe `config` por `deps`.
 - Toda feature registra rotas com `FeatureRoutes`, `(scope, deps) => void`, em `publicRoutes` (`src/app.ts`) ou `organizerRoutes` (`src/organizer/scope.ts`). Em `organizerRoutes`, os caminhos são relativos a `/organizador`, e o acesso já foi verificado.
 - Transação só por `withTx`. Funções de domínio recebem `Db`, para servir dentro e fora de transação.
+- Vagas vêm só de `seatsOf` ou de `EventWithSeats`, nunca de outra contagem. O que depende de vagas ou do estado do evento chama `lockEvent` primeiro e lê depois, em outro comando.
+- Evento para o organizador vem de `findOwned`, que filtra pelo dono; sem linha, responda `sendNotFound`.
 - IDs vêm de `newId`. Mudança de esquema é um arquivo novo `NNN_nome.sql`; migration já integrada nunca é editada.
 - Todo HTML passa por `html`, que escapa os valores. `raw` só para texto fixo do próprio código.
 - Formulário: leia com `textField`, valide tudo antes de escrever, responda 422 com a página e os valores digitados, e 303 no sucesso. Nenhuma mudança por GET. Caractere nulo é valor inválido.
