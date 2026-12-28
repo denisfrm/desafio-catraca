@@ -1,4 +1,4 @@
-import type { FastifyReply } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { User } from '../accounts/users.ts';
 
 export class Html {
@@ -76,7 +76,8 @@ function navigation(user: User | null): Html {
 <a href="/">Catraca</a>
 ${
   user
-    ? html`<span>${user.name}</span>
+    ? html`${user.role === 'organizer' && raw('<a href="/organizador">Área do organizador</a>')}
+<span>${user.name}</span>
 <form method="post" action="/sair"><button>Sair</button></form>`
     : html`<a href="/entrar">Entrar</a>
 <a href="/cadastro">Criar conta</a>`
@@ -86,4 +87,9 @@ ${
 
 export function sendHtml(reply: FastifyReply, page: string, status = 200): FastifyReply {
   return reply.code(status).type('text/html; charset=utf-8').send(page);
+}
+
+export function sendNotFound(request: FastifyRequest, reply: FastifyReply): FastifyReply {
+  const body = html`<p>O endereço não existe.</p>`;
+  return sendHtml(reply, layout({ title: 'Página não encontrada', user: request.user, body }), 404);
 }

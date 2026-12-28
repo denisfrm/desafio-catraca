@@ -6,7 +6,8 @@ import { accountRoutes } from './accounts/routes.ts';
 import { SESSION_COOKIE, userFromSession } from './accounts/sessions.ts';
 import type { User } from './accounts/users.ts';
 import type { Config } from './config.ts';
-import { html, layout, sendHtml } from './web/html.ts';
+import { registerOrganizerScope } from './organizer/scope.ts';
+import { html, layout, sendHtml, sendNotFound } from './web/html.ts';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -57,17 +58,7 @@ export async function buildApp(
     if (token) request.user = await userFromSession(deps.pool, token);
   });
 
-  app.setNotFoundHandler((request, reply) =>
-    sendHtml(
-      reply,
-      layout({
-        title: 'Página não encontrada',
-        user: request.user,
-        body: html`<p>O endereço não existe.</p>`,
-      }),
-      404,
-    ),
-  );
+  app.setNotFoundHandler(sendNotFound);
 
   app.setErrorHandler<FastifyError>((error, request, reply) => {
     const status = error.statusCode ?? 500;
@@ -87,6 +78,7 @@ export async function buildApp(
   });
 
   for (const routes of publicRoutes) routes(app, deps);
+  await registerOrganizerScope(app, deps);
 
   return app;
 }
