@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { type TestApp, testApp } from '../support/app.ts';
 import { createPublishedEvent } from '../support/events.ts';
-import { PARTNER_KEY, partnerGet } from '../support/partner.ts';
+import { buyOnPartner, PARTNER_KEY, partnerGet } from '../support/partner.ts';
 import { insertTicket, ticketRows } from '../support/tickets.ts';
 
 let t: TestApp;
@@ -39,6 +39,7 @@ test.each<[string, Record<string, string>]>([
     post('evt_naoexiste000', valid),
     { url: `/api/partner/tickets/${ticketId}`, headers },
     { url: '/api/partner/tickets/tkt_nada', headers },
+    { url: `/api/partner/tickets/${'a'.repeat(500)}`, headers },
     { url: '/api/partner/nada', headers },
   ];
 
@@ -58,8 +59,9 @@ test('F04-02 a sessão do organizador não substitui a chave', async () => {
   expect(response.statusCode).toBe(401);
 });
 
-test('X-03 a chave da seed é aceita na listagem', async () => {
+test('X-03 a chave da seed é aceita na listagem e na compra', async () => {
   expect((await partnerGet(t, '/events')).statusCode).toBe(200);
+  expect((await buyOnPartner(t, eventId)).statusCode).toBe(202);
 });
 
 test('X-03 com a chave da seed, rota inexistente responde 404 em JSON', async () => {

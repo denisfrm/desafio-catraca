@@ -8,11 +8,11 @@
 ## Slices
 
 - [x] **S1** Chave e listagem - F04-02, F04-04, X-03, X-05
-- [ ] **S2** Compra com a ordem dos erros - F04-01, F04-03, F04-20
+- [x] **S2** Compra com a ordem dos erros - F04-01, F04-03, F04-20
 - [ ] **S3** Consulta e encontro com a vitrine - F04-05, X-06
 - [ ] **S4** Rajada por HTTP - F04-06
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** `maxParamLength` aumentado em `src/app.ts`. Com o padrão, um id com mais de 100 caracteres recebia 414 do Fastify antes dos hooks, em vez de 401, 422 ou 404.
 **Dispatched:** none

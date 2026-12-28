@@ -43,7 +43,11 @@ export async function buildApp(
   deps: Deps,
   { logger = true }: { logger?: boolean } = {},
 ): Promise<FastifyInstance> {
-  const app: FastifyInstance = fastify({ logger: logger && LOGGER });
+  const app: FastifyInstance = fastify({
+    logger: logger && LOGGER,
+    // Acima do que o Node aceita em uma URL: id longo é só inexistente, e não 414 antes dos hooks.
+    routerOptions: { maxParamLength: 16 * 1024 },
+  });
 
   await app.register(cookie);
   await app.register(formbody);
