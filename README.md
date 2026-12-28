@@ -28,7 +28,7 @@ Se a porta 3000 estiver ocupada, escolha outra: `CATRACA_PORT=3100 npm run up`. 
 | --- | --- |
 | Produto (`$WEB`) | `http://localhost:3000` |
 | Área do organizador | `http://localhost:3000/organizador` |
-| API de parceiros (`$API`) | `http://localhost:3000`, com as rotas sob `/api/partner` (entram com a feature F04) |
+| API de parceiros (`$API`) | `http://localhost:3000`, com as rotas sob `/api/partner` |
 
 ## Credenciais
 
