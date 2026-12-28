@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Deps, FeatureRoutes } from '../app.ts';
-import { textField } from '../web/form.ts';
+import { fieldError, textField } from '../web/form.ts';
 import { html, layout, sendHtml } from '../web/html.ts';
 import { createSession, deleteSession, SESSION_COOKIE } from './sessions.ts';
 import {
@@ -108,8 +108,4 @@ ${fieldError(errors.password)}
 <button>Criar conta</button>
 </form>`,
   });
-}
-
-function fieldError(message?: string) {
-  return message && html`<p class="error" role="alert">${message}</p>`;
 }

@@ -29,9 +29,11 @@ Comece aqui. O produto é um app Fastify em TypeScript sobre Postgres, com HTML 
 | Montagem do app e rotas públicas | [src/app.ts](src/app.ts) |
 | Contas, sessão e chave de parceiro | [src/accounts](src/accounts) |
 | Escopo e rotas do organizador | [src/organizer/scope.ts](src/organizer/scope.ts) |
+| Eventos: regras, formulário e rotas | [src/events](src/events) |
+| Página de gestão e lista de seções | [src/events/manage](src/events/manage) |
 | HTML, formulários, dinheiro e datas | [src/web](src/web) |
 | Migrations | [migrations](migrations) |
-| Apoio dos testes | [tests/support/app.ts](tests/support/app.ts) |
+| Apoio dos testes | [tests/support](tests/support) |
 
 ## Processo
 

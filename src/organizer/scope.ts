@@ -1,22 +1,10 @@
 import type { FastifyInstance } from 'fastify';
 import type { Deps, FeatureRoutes } from '../app.ts';
+import { manageRoutes } from '../events/manage/routes.ts';
 import { html, layout, sendHtml, sendNotFound } from '../web/html.ts';
 
-const homeRoutes: FeatureRoutes = (scope) => {
-  scope.get('/', (request, reply) =>
-    sendHtml(
-      reply,
-      layout({
-        title: 'Área do organizador',
-        user: request.user,
-        body: html`<p>Você ainda não tem eventos.</p>`,
-      }),
-    ),
-  );
-};
-
 /** Os caminhos são relativos a `/organizador`, e `request.user` é sempre organizador. */
-export const organizerRoutes: FeatureRoutes[] = [homeRoutes];
+export const organizerRoutes: FeatureRoutes[] = [manageRoutes];
 
 export async function registerOrganizerScope(app: FastifyInstance, deps: Deps): Promise<void> {
   await app.register(
