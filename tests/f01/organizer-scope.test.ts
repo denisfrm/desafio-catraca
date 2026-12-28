@@ -27,6 +27,8 @@ const addresses: [NonNullable<InjectOptions['method']>, string][] = [
   ['GET', '/organizador?a=1'],
   ['GET', '/organizador/qualquer'],
   ['GET', '/organizador/eventos/evt_x'],
+  ['GET', '/organizador/%zz'],
+  ['GET', '/organizador/eventos/%FF'],
   ['POST', '/organizador'],
   ['POST', '/organizador/eventos'],
   ['POST', '/organizador/sonda'],
